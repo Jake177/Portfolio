@@ -1,7 +1,23 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
 import { scrollProgress } from '../src/lib/scroll-motion.ts'
-import { createParticles, projectParticle } from '../src/lib/particles.ts'
+import { cameraPose, createParticles, projectParticle } from '../src/lib/particles.ts'
+
+test('scroll holds each landmark and reversibly morphs through the Sydney to Melbourne transition', () => {
+  const scene = (progress: number) => {
+    const camera = cameraPose(0, progress)
+    return camera.blend
+  }
+  const stops = [0, .30, .53, .76, 1]
+  const expected = [0, 0, .5, 1, 1]
+  const indices = Array.from(stops.keys())
+  for (const i of [...indices, ...indices.reverse()]) {
+    assert.ok(Math.abs(scene(stops[i]) - expected[i]) < 1e-9)
+  }
+  for (const progress of [0, .5, 1]) {
+    assert.notEqual(cameraPose(0, progress).sin, cameraPose(1, progress).sin)
+  }
+})
 
 test('scroll motion clamps its range, reverses, and completes at a shortened page end', () => {
   assert.equal(scrollProgress(-30, 100, 500), 0)

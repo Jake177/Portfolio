@@ -16,7 +16,7 @@ export default function HomeExperience({ children }: { children: ReactNode }) {
   const trackRef = useRef<HTMLElement>(null)
   const stageRef = useRef<HTMLDivElement>(null)
   const artRef = useRef<HTMLDivElement>(null)
-  const viewportRef = useRef<ParticleViewport>({ x: 0.5, y: 0.5, scale: 1 })
+  const viewportRef = useRef<ParticleViewport>({ x: 0.5, y: 0.5, scale: 1, journey: 0 })
 
   useLayoutEffect(() => {
     const root = rootRef.current
@@ -39,18 +39,23 @@ export default function HomeExperience({ children }: { children: ReactNode }) {
     let lastTime = 0
 
     const apply = () => {
-      const rect = expandFrame(width, height, current)
+      const expansion = scrollProgress(current, 0, 0.25)
+      const rect = expandFrame(width, height, expansion)
       art.style.setProperty('--frame-left', `${rect.left}px`)
       art.style.setProperty('--frame-top', `${rect.top}px`)
       art.style.setProperty('--frame-right', `${Math.max(0, width - rect.left - rect.width)}px`)
       art.style.setProperty('--frame-bottom', `${Math.max(0, height - rect.top - rect.height)}px`)
-      stage.style.setProperty('--intro-out', scrollProgress(current, 0.12, 0.58).toFixed(3))
-      stage.style.setProperty('--hint-out', scrollProgress(current, 0, 0.16).toFixed(3))
-      const screenHeight = Math.max(1, rect.height - 84)
+      stage.style.setProperty('--intro-out', scrollProgress(expansion, 0.12, 0.58).toFixed(3))
+      stage.style.setProperty('--hint-out', scrollProgress(expansion, 0, 0.16).toFixed(3))
+      const frameOpacity = 1 - scrollProgress(expansion, 0.04, 0.94)
+      art.style.setProperty('--frame-opacity', String(frameOpacity))
+      art.toggleAttribute('data-frame-hidden', frameOpacity === 0)
+      const screenHeight = Math.max(1, rect.height - 84 * frameOpacity)
       viewportRef.current = {
         x: (rect.left + rect.width / 2) / width,
-        y: (rect.top + 37 + screenHeight / 2) / height,
-        scale: Math.min(rect.width, screenHeight) / Math.min(width, height) * (1.35 - current * 0.35),
+        y: (rect.top + 37 * frameOpacity + screenHeight / 2) / height,
+        scale: Math.min(rect.width * .95, screenHeight * 1.68) / Math.min(width, height),
+        journey: current,
       }
     }
 
@@ -76,15 +81,18 @@ export default function HomeExperience({ children }: { children: ReactNode }) {
       cancelAnimationFrame(frame)
       frame = 0
       lastTime = 0
-      const enabled = !preference.matches && window.innerHeight >= 540
+      const enabled = !preference.matches
       root.toggleAttribute('data-expand-ready', enabled)
       if (!enabled) {
         for (const name of ['left', 'top', 'right', 'bottom']) art.style.removeProperty(`--frame-${name}`)
         stage.style.removeProperty('--intro-out')
         stage.style.removeProperty('--hint-out')
+        art.style.removeProperty('--frame-opacity')
+        art.removeAttribute('data-frame-hidden')
         const artWidth = art.clientWidth
         const artHeight = art.clientHeight
         viewportRef.current = {
+          journey: 0,
           x: 0.5,
           y: (artHeight / 2 - 5) / Math.max(1, artHeight),
           scale: Math.min(artWidth, Math.max(1, artHeight - 84)) / Math.max(1, Math.min(artWidth, artHeight)),
@@ -95,7 +103,7 @@ export default function HomeExperience({ children }: { children: ReactNode }) {
       height = stage.clientHeight
       if (!width || !height) return
       start = track.getBoundingClientRect().top + window.scrollY - header.clientHeight
-      end = start + height * 1.2
+      end = start + height * 3.6
       current = target = scrollProgress(window.scrollY, start, end)
       apply()
     }

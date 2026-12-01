@@ -8,7 +8,7 @@ export default function Home() {
     <HomeExperience>
       <div className={`site-shell ${styles.content}`}>
         <section className="content-section" id="services" aria-labelledby="services-title">
-          <h2 id="services-title" data-fade>What I can help with.</h2>
+          <h2 id="services-title" data-fade>What I can help with<span className="pink-period">.</span></h2>
           <div className={styles.serviceList}>
             <article data-fade>
               <h3>Business systems &amp; automation</h3>
@@ -19,7 +19,7 @@ export default function Home() {
               <p>UI / UX design, full-stack development, deployment and ongoing maintenance.</p>
             </article>
             <article data-fade data-delay="140">
-              <h3>iOS apps</h3>
+              <h3>Mobile Apps</h3>
               <p>App planning, development and ongoing support.</p>
             </article>
           </div>
@@ -27,12 +27,11 @@ export default function Home() {
         <section className="content-section" id="approach" aria-labelledby="approach-title">
           <div className="section-intro" data-fade>
             <h2 id="approach-title">From the first chat<br />to the day-to-day<span className="pink-period">.</span></h2>
-            <p>A defined project or an ongoing partnership. We can work out what makes sense for you.</p>
           </div>
           <ol className={styles.process}>
             <li data-fade><h3>Understand &amp; plan</h3><p>We look at your current process, what gets in the way, and what a useful solution would look like. Then I design the approach around your needs and budget.</p></li>
-            <li data-fade data-delay="70"><h3>Build &amp; deliver</h3><p>I develop the solution, test how it works, and help you get it into use.</p></li>
-            <li data-fade data-delay="140"><h3>Maintain &amp; improve</h3><p>After delivery, I can help with monitoring, maintenance, and changes as your business grows.</p></li>
+            <li data-fade data-delay="70"><h3>Build &amp; deliver</h3><p>I build a working prototype so you can try it on a familiar task. Your feedback shapes the next version. I test each change, and we walk through the finished workflow together before launch.</p></li>
+            <li data-fade data-delay="140"><h3>Maintain &amp; improve</h3><p>After delivery, I can help you monitor, maintain, and scale your system as your business grows.</p></li>
           </ol>
         </section>
         <section className="philosophy content-section" aria-labelledby="philosophy-title">
