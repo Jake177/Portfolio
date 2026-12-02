@@ -60,6 +60,7 @@ h1 { margin: 0; max-width: 1280px; font-size: clamp(48px, 6.25vw, 96px); line-he
 .pink-period { color: #bb395b; }
 h2 { margin: 0; font-size: var(--text-section); line-height: 1.15; letter-spacing: -.035em; font-weight: 500; text-wrap: balance; }
 .content-section { padding: 64px 0; border-bottom: 1px solid var(--ink); }
+.content-section:is(#services, #approach) { border-bottom-color: var(--pink); }
 .section-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: end; margin-bottom: 40px; }
 .section-intro > p { margin: 0; max-width: 42ch; font-size: var(--text-body); line-height: 1.65; color: var(--muted); }
 .philosophy { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.625fr); gap: 64px; align-items: start; }

@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { useEffect, useRef, useSyncExternalStore } from 'react'
 import type { RefObject } from 'react'
 import Icon from './Icon'
 import { cameraPose, createParticles, particleColor, projectParticle } from '../lib/particles'
@@ -18,11 +18,10 @@ const getServerMotion = () => true
 
 export type ParticleViewport = { x: number; y: number; scale: number; journey: number }
 
-export default function ParticlePlayground({ viewportRef }: { viewportRef?: RefObject<ParticleViewport> }) {
+export default function ParticlePlayground({ viewportRef, paused, onPauseChange }: { viewportRef?: RefObject<ParticleViewport>; paused: boolean; onPauseChange: (value: boolean) => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const captionRef = useRef<HTMLSpanElement>(null)
   const pauseRef = useRef(false)
-  const [paused, setPaused] = useState(false)
   const reducedMotion = useSyncExternalStore(subscribeToMotion, getReducedMotion, getServerMotion)
 
   useEffect(() => {
@@ -190,7 +189,7 @@ export default function ParticlePlayground({ viewportRef }: { viewportRef?: RefO
 
   const togglePlayback = () => {
     pauseRef.current = !pauseRef.current
-    setPaused(pauseRef.current)
+    onPauseChange(pauseRef.current)
     canvasRef.current?.dispatchEvent(new Event('playbackchange'))
   }
 

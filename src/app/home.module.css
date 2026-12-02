@@ -84,3 +84,10 @@
   .art { --frame-left: 0px; --frame-right: 0px; --frame-top: 0px; --frame-bottom: 0px; position: relative; inset: auto; width: min(calc(100% - clamp(24px, 4vw, 60px) * 2), 640px); height: auto; aspect-ratio: 1; margin: 32px auto 48px; }
   .art :global(.particle-canvas[data-ready='true']) { opacity: 1; }
 }
+
+.wordSlot { position: relative; display: inline-block; vertical-align: baseline; white-space: nowrap; }
+.screenText:has(.wordSlot) { mask-image: none; }
+.wordSlot:has(canvas[data-ready]) { height: 1.2em; vertical-align: -.275em; }
+.wordSlot canvas { position: absolute; pointer-events: none; display: none; height: 1.2em; vertical-align: -.275em; }
+.wordSlot canvas[data-ready] { display: inline-block; }
+.wordSlot canvas[data-ready] + span { display: none; }

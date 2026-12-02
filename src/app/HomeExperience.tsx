@@ -1,9 +1,10 @@
 'use client'
 
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import ParticlePlayground from '../components/ParticlePlayground'
 import type { ParticleViewport } from '../components/ParticlePlayground'
+import ParticleWord from '../components/ParticleWord'
 import Icon from '../components/Icon'
 import { profile } from '../data/profile'
 import { expandFrame } from '../lib/expand-frame'
@@ -11,6 +12,7 @@ import { scrollProgress } from '../lib/scroll-motion'
 import styles from './home.module.css'
 
 export default function HomeExperience({ children }: { children: ReactNode }) {
+  const [paused, setPaused] = useState(false)
   const rootRef = useRef<HTMLDivElement>(null)
   const headerRef = useRef<HTMLDivElement>(null)
   const trackRef = useRef<HTMLElement>(null)
@@ -189,9 +191,9 @@ export default function HomeExperience({ children }: { children: ReactNode }) {
         <section ref={trackRef} className={styles.track} aria-labelledby="hero-title">
           <div ref={stageRef} className={styles.stage}>
             <div ref={artRef} className={styles.art}>
-              <ParticlePlayground viewportRef={viewportRef} />
+              <ParticlePlayground viewportRef={viewportRef} paused={paused} onPauseChange={setPaused} />
               <div className={styles.introCopy}>
-                <h1 id="hero-title"><span className={styles.screenText}>I solve business problems<br />with software.</span></h1>
+                <h1 id="hero-title" aria-label="I solve business problems with software"><span className={styles.screenText}>I solve business problems<br />with <ParticleWord paused={paused} /></span></h1>
               </div>
             </div>
             <p className={styles.scrollHint}>Scroll to expand <Icon name="arrow-down" /></p>
