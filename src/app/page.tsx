@@ -28,6 +28,7 @@ export default function Home() {
             </article>
           </div>
         </section>
+        <hr className="section-divider" data-fade aria-hidden="true" />
         <section className="content-section" id="approach" aria-labelledby="approach-title">
           <div className="section-intro" data-fade>
             <h2 id="approach-title">From the first chat<br />to the day-to-day<span className="pink-period">.</span></h2>
@@ -38,6 +39,7 @@ export default function Home() {
             <li data-fade data-delay="140"><h3>Maintain &amp; improve</h3><p>After delivery, I can help you monitor, maintain, and scale your system as your business grows.</p></li>
           </ol>
         </section>
+        <hr className="section-divider" data-fade aria-hidden="true" />
         <section className="philosophy content-section" id="philosophy-title" aria-label="About James">
           <div className="philosophy-profile" data-fade>
             <div className="profile-details">
@@ -56,6 +58,7 @@ export default function Home() {
           </div>
           <blockquote data-fade data-delay="70">Humans are great, but we make mistakes. If something else can do the job more reliably, <span>why not use it?</span></blockquote>
         </section>
+        <hr className="section-divider" data-fade aria-hidden="true" />
         <footer className="site-footer"><span>© {new Date().getFullYear()} {profile.handle}</span><span>A little curiosity. A lot of possibility. <span className="footer-star" aria-hidden="true"><Icon name="asterisk" /></span></span></footer>
       </div>
     </HomeExperience>
