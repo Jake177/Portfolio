@@ -8,6 +8,10 @@ const mix = (a: number, b: number, t: number) => a + (b - a) * t
 // Weighted parametric surfaces keep fine ribs, window frames and truss members
 // legible even when the touch renderer samples fewer points.
 class Model {
+  private readonly beamDensity: number
+  constructor(beamDensity = 8) {
+    this.beamDensity = beamDensity
+  }
   surfaces: Surface[] = []
   surface(weight: number, sample: Surface['sample']) {
     this.surfaces.push({ weight, sample })
@@ -15,7 +19,7 @@ class Model {
   beam(a: Vec, b: Vec, radius = .005, tone = .22) {
     const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2]
     const length = Math.hypot(dx, dy, dz)
-    this.surface(length * radius * 8, (u, v) => {
+    this.surface(length * radius * this.beamDensity, (u, v) => {
       const angle = v * tau
       return point(a[0] + dx * u + radius * Math.cos(angle), a[1] + dy * u + radius * Math.sin(angle),
         a[2] + dz * u + radius * Math.cos(angle), tone + .16 * Math.cos(angle))
@@ -68,49 +72,96 @@ function operaHouse() {
 
 function flindersStreet() {
   const m = new Model()
-  const floor = -.34
-  m.box(0, floor - .04, 0, 1.73, .04, .57, .25)
-  m.box(0, floor, -.04, 1.66, .36, .45, .42)
-  for (const y of [-.31, -.17, -.025, .023]) m.box(0, y, -.034, 1.69, .014, .466, .64)
-  for (let i = 0; i <= 19; i++) {
-    const x = -.8125 + i * .085
-    m.beam([x, -.31, .20], [x, .022, .20], .006, .75)
+  // Reserve a share of the existing point budget for masonry and curved skins.
+  // Contours still use length weights; faces use area weights.
+  const faceDensity = 38
+  function panel(a: Vec, b: Vec, c: Vec, tone: number) {
+    const ab = b.map((value, i) => value - a[i])
+    const ac = c.map((value, i) => value - a[i])
+    const area = Math.hypot(ab[1]*ac[2]-ab[2]*ac[1], ab[2]*ac[0]-ab[0]*ac[2], ab[0]*ac[1]-ab[1]*ac[0])
+    m.surface(area * faceDensity, (u, v) => point(a[0]+ab[0]*u+ac[0]*v,
+      a[1]+ab[1]*u+ac[1]*v, a[2]+ab[2]*u+ac[2]*v, tone))
   }
-
-  function arch(x: number, y: number, z: number, r: number, h: number) {
-    m.surface(r * h * 6, (u, v) => {
-      const angle = Math.PI * u
-      return point(x + r * Math.cos(angle), y + v * (h + r * Math.sin(angle)), z, .10)
+  // Give every contour the same particle budget per unit of world-space length.
+  function line(a: Vec, b: Vec, tone = .28) {
+    const length = Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2])
+    m.surface(length, u => point(mix(a[0], b[0], u), mix(a[1], b[1], u), mix(a[2], b[2], u), tone))
+  }
+  function arc(x: number, y: number, z: number, r: number, sweep = Math.PI) {
+    m.surface(r * sweep, u => point(x + r * Math.cos(u * sweep), y + r * Math.sin(u * sweep), z, .24))
+  }
+  const door = 0, front = .29, floor = -.44, spring = -.14
+  // Sample the stone above the entrance arch, keeping the fanlight and clocks open.
+  m.surface(.14 * faceDensity, (u, v) => {
+    const x = (u - .5) * .62
+    const bottom = spring + Math.sqrt(Math.max(0, .26 ** 2 - x*x))
+    return point(door + x, mix(bottom, .22 - .07 * Math.abs(x)/.31, v), front-.008, .63)
+  })
+  // Projecting corner entrance, fronted by the bank of departure clocks.
+  for (const r of [.239, .26]) {
+    arc(door, spring, front, r)
+    for (const sign of [-1, 1]) line([door + sign*r, floor, front], [door + sign*r, spring, front])
+  }
+  for (let i = 1; i < 10; i++) {
+    const a = i * Math.PI / 10
+    line([door, spring, front], [door + .237*Math.cos(a), spring + .237*Math.sin(a), front])
+  }
+  for (let i = -3; i <= 3; i++) {
+    const x = door + i*.067, y = spring - .043
+    arc(x, y, front+.012, .027, tau)
+    line([x,y,front+.013], [x,y+.022,front+.013])
+    line([x,y,front+.013], [x+.014*Math.sin(i+1),y+.014*Math.cos(i+1),front+.013])
+  }
+  for (const y of [spring, spring-.082, floor, floor-.023])
+    line([door-.32,y,front], [door+.32,y,front])
+  for (const sign of [-1,1]) {
+    const x=door+sign*.315
+    panel([x-.027,floor,front], [x+.027,floor,front], [x-.027,.17,front], .36)
+    panel([x,floor,front], [x,floor,-.17], [x,.17,front], .68)
+    for (const edge of [-.026,.026]) line([x+edge,floor,front], [x+edge,.17,front])
+    for (let i=0;i<8;i++) line([x-.033,floor+i*.081,front], [x+.033,floor+i*.081,front])
+    for (const y of [.15,.174]) line([x,y,front], [door,y+.078,front])
+    line([x,.17,front],[x,.17,-.17])
+    line([x,floor,front],[x,floor,-.17])
+  }
+  // The close view reveals the radial stone joints and recessed entrance doors.
+  for (let i = 0; i <= 16; i++) {
+    const angle = Math.PI * i / 16
+    const edge = (r: number): Vec => [door + r*Math.cos(angle), spring + r*Math.sin(angle), front]
+    line(edge(.239), edge(.26), .42)
+  }
+  const lintel = spring - .082
+  panel([-.25,lintel,front-.045], [.25,lintel,front-.045], [-.25,spring,front-.045], .71)
+  for (let i = 0; i < 5; i++) {
+    const x = (i - 2) * .092
+    for (const side of [-1, 1]) line([x+side*.040,floor,front-.038], [x+side*.040,lintel,front-.038])
+    line([x-.040,lintel-.044,front-.038], [x+.040,lintel-.044,front-.038])
+  }
+  // The dome is drawn in individual meridians to keep their spacing predictable.
+  const domeY=.21, domeZ=.015, r=.286, h=.241
+  m.surface(tau*r*h * faceDensity, (u,v) => {
+    const azimuth = tau*u
+    const radius = r*Math.sqrt(1-v*v)
+    return point(door+radius*Math.cos(azimuth), domeY+h*v, domeZ+radius*Math.sin(azimuth),
+      .49 + .28*Math.cos(azimuth) + .12*v)
+  })
+  for(let i=0;i<20;i++) {
+    const azimuth=tau*i/20
+    m.surface(Math.PI*(r+h)/4, u=>{
+      const elevation=u*Math.PI/2
+      return point(door+r*Math.cos(elevation)*Math.cos(azimuth),domeY+h*Math.sin(elevation),
+        domeZ+r*Math.cos(elevation)*Math.sin(azimuth),.30)
     })
-    m.surface(r * .16, (u, v) => point(x + (r + .007 * v) * Math.cos(Math.PI * u),
-      y + h + (r + .007 * v) * Math.sin(Math.PI * u), z + .005, .82))
-    for (const s of [-1, 1]) m.beam([x + s * r, y, z], [x + s * r, y + h, z], .004, .75)
   }
-  for (let i = 0; i < 19; i++) {
-    const x = -.77 + i * .085
-    for (const y of [-.30, -.145]) arch(x, y, .193, .027, .081)
+  for(const elevation of [0,.11,.70]) {
+    const radius=r*Math.cos(elevation)
+    m.surface(tau*radius,u=>point(door+radius*Math.cos(tau*u),domeY+h*Math.sin(elevation),domeZ+radius*Math.sin(tau*u),.36))
   }
-  const domeX = -.40
-  m.box(domeX, floor, .1, .44, .48, .37, .47)
-  arch(domeX, floor, .29, .146, .095)
-  for (let i = -2; i <= 2; i++) {
-    m.surface(.012, (u, v) => point(domeX + i * .045 + .018 * v * Math.cos(tau * u),
-      -.095 + .018 * v * Math.sin(tau * u), .30, .94))
+  for(const sign of [-1,1]) {
+    line([door+sign*.029,.453,domeZ],[door+sign*.029,.513,domeZ])
+    line([door+sign*.040,.513,domeZ],[door,.559,domeZ])
   }
-  function dome(x: number, z: number, y: number, r: number, h: number) {
-    m.surface(r * h * 6, (u, v) => {
-      const a = Math.round(u * 104) / 104 * tau, b = v * Math.PI / 2
-      const radius = r * Math.cos(b) * (1 + .035 * Math.cos(a * 16))
-      return point(x + radius * Math.cos(a), y + h * Math.sin(b), z + radius * Math.sin(a),
-        .37 + .26 * Math.cos(a) + .19 * Math.pow(Math.cos(a * 8), 12))
-    })
-    m.beam([x, y + h, z], [x, y + h + .09, z], .009, .22)
-  }
-  dome(domeX, .10, .14, .239, .29)
-  m.box(domeX, .423, .10, .055, .05, .055, .60)
-  dome(domeX, .10, .47, .046, .045)
-  m.box(.67, .02, -.035, .14, .20, .16, .54)
-  dome(.67, -.035, .22, .088, .11)
+  line([door,.559,domeZ],[door,.622,domeZ])
   return m
 }
 
@@ -135,7 +186,9 @@ function sampleModel(model: Model, weights: number[], rank: number, u: number, v
     if (weights[middle] < target) low = middle + 1
     else high = middle
   }
-  return model.surfaces[low].sample(u, v)
+  const before = low === 0 ? 0 : weights[low - 1]
+  const along = model === models[1] ? (target - before) / model.surfaces[low].weight : u
+  return model.surfaces[low].sample(along, v)
 }
 
 export function createParticles(count: number): Particle[] {
@@ -162,8 +215,10 @@ export function cameraPose(time: number, progress: number) {
   const t = Math.max(0, Math.min(1, (progress - .30) / .46))
   const blend = t * t * (3 - 2 * t)
   // Orbit around the facade so a long idle period still shows the landmark.
-  const angle = -.35 + .66 * Math.sin(time * .07 + progress * 1.4)
-  return { blend, arc: 4 * blend * (1 - blend), cos: Math.cos(angle), sin: Math.sin(angle) }
+  const sway = Math.sin(time * .07 + progress * 1.4)
+  const angle = mix(-.35 + .66 * sway, .09 * sway, blend)
+  const pitch = mix(.284, -.30, blend)
+  return { blend, pitchSin: Math.sin(pitch), pitchCos: Math.cos(pitch), arc: 4 * blend * (1 - blend), cos: Math.cos(angle), sin: Math.sin(angle) }
 }
 
 export function projectParticle(particle: Particle, time: number, scroll = 0, camera = cameraPose(time, scroll)) {
@@ -171,13 +226,14 @@ export function projectParticle(particle: Particle, time: number, scroll = 0, ca
   const [a, b] = particle.poses
   const blend = Math.max(0, Math.min(1, camera.blend * 1.35 - (a.x + 1) * .175))
   const arc = 4 * blend * (1 - blend)
-  const x = mix(a.x, b.x, blend)
+  const x = mix(a.x, b.x * 1.34, blend)
   const drift = .015 * Math.sin(5 * x + time * .24)
   const y = mix(a.y, b.y, blend) + drift + arc * (.10 + .075 * Math.sin(particle.phase))
   const z = mix(a.z, b.z, blend) + arc * .12 * Math.cos(particle.phase)
   const depth = -x * sin + z * cos
-  const perspective = 1 / (1 - depth * .11)
-  return { x: (x * cos + z * sin) * perspective, y: (-y * .96 + depth * .28) * perspective, z: depth,
+  const viewDepth = depth * camera.pitchCos + y * camera.pitchSin
+  const perspective = 1 / (1 - viewDepth * mix(.11, .40, camera.blend))
+  return { x: (x * cos + z * sin) * perspective, y: (-y * camera.pitchCos + depth * camera.pitchSin) * perspective, z: viewDepth,
     tone: Math.max(0, Math.min(1, mix(a.tone, b.tone, blend) - depth * .11)) }
 }
 

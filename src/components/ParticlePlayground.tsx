@@ -71,7 +71,9 @@ export default function ParticlePlayground({ viewportRef }: { viewportRef?: RefO
         captionRef.current.textContent = landmarks[index]
         landmarkIndex = index
       }
-      const scale = Math.min(width, height) * .5 * (viewport?.scale ?? 1)
+      const openingScale = Math.min(width, height) * .5 * (viewport?.scale ?? 1)
+      const doorwayScale = Math.min(width * .91, height * .83)
+      const scale = openingScale + (doorwayScale - openingScale) * camera.blend
       const centerX = width * (viewport?.x ?? .5)
       const centerY = height * (viewport?.y ?? .5)
       const grain = Math.min(width / 480, 1.25)
@@ -88,7 +90,9 @@ export default function ParticlePlayground({ viewportRef }: { viewportRef?: RefO
         heads[bin] = i
         screenX[i] = centerX + p.x * scale
         screenY[i] = centerY + p.y * scale
-        sizes[i] = grain * particles[i].size * (1.1 + p.z * .3)
+        const openingSize = particles[i].size * (1.1 + p.z * .3)
+        const stationSize = 1.05 + particles[i].size * .12 + p.z * .06
+        sizes[i] = grain * (openingSize + (stationSize - openingSize) * camera.blend)
         depths[i] = p.z
         const cell = Math.floor(screenX[i] / cellSize) + Math.floor(screenY[i] / cellSize) * depthStride
         cells[i] = cell

@@ -39,7 +39,8 @@
 .process li::before { content: '0' counter(step); display: block; margin-bottom: 20px; font-family: var(--font-mono), monospace; font-size: 12px; color: var(--muted); }
 .process h3 { margin: 0 0 12px; font-size: var(--text-title); line-height: 1.2; font-weight: 600; letter-spacing: -.03em; }
 .serviceList h3::first-letter,
-.process h3::first-letter {
+.process h3::first-letter,
+.home :global(.philosophy) blockquote::first-letter {
   color: #bb395b;
   font-size: 2.2em;
   font-weight: 800;

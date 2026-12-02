@@ -1,3 +1,7 @@
+import Image from 'next/image'
+import certificationBadge from '../../public/images/aws-solutions-architect-associate.png'
+import cloudPractitionerBadge from '../../public/images/aws-cloud-practitioner.png'
+import generativeAiBadge from '../../public/images/aws-generative-ai-developer-professional.png'
 import HomeExperience from './HomeExperience'
 import Icon from '../components/Icon'
 import { profile } from '../data/profile'
@@ -34,16 +38,19 @@ export default function Home() {
             <li data-fade data-delay="140"><h3>Maintain &amp; improve</h3><p>After delivery, I can help you monitor, maintain, and scale your system as your business grows.</p></li>
           </ol>
         </section>
-        <section className="philosophy content-section" aria-labelledby="philosophy-title">
+        <section className="philosophy content-section" id="philosophy-title" aria-label="About James">
           <div className="philosophy-profile" data-fade>
-            <h2 id="philosophy-title">How I think.</h2>
             <div className="profile-details">
               <p className="profile-role">{profile.role}</p>
               <p className="profile-location">{profile.location}</p>
-              <p className="certification">AWS Certified Solutions Architect – Associate</p>
+              <ul className="certifications" aria-label="AWS certifications">
+                <li><Image src={cloudPractitionerBadge} width={100} height={100} alt="AWS Certified Cloud Practitioner – Foundational" unoptimized /></li>
+                <li><Image src={certificationBadge} width={100} height={100} alt="AWS Certified Solutions Architect – Associate" unoptimized /></li>
+                <li><Image src={generativeAiBadge} width={100} height={100} alt="AWS Certified Generative AI Developer – Professional" unoptimized /></li>
+              </ul>
               <nav className="profile-links" aria-label="Connect with James">
-                <a className="text-link" href={profile.github} target="_blank" rel="noopener noreferrer">GitHub <Icon name="arrow" /></a>
-                <a className="text-link" href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <Icon name="arrow" /></a>
+                <a className="contact-button" href={profile.github} target="_blank" rel="noopener noreferrer">GitHub <Icon name="arrow" /></a>
+                <a className="contact-button" href={profile.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <Icon name="arrow" /></a>
               </nav>
             </div>
           </div>
