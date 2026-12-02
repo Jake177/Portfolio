@@ -183,7 +183,7 @@ export default function HomeExperience({ children }: { children: ReactNode }) {
           <a className="wordmark" href="#main" aria-label={`${profile.handle}, home`}>
             {profile.handle}<span className="brand-star"><Icon name="asterisk" /></span>
           </a>
-          <nav className="header-nav" aria-label="Main navigation"><a href="#services">Services</a><a href="#approach">Approach</a></nav>
+          <nav className="header-nav" aria-label="Main navigation"><a href="#services">Services<span className="mobile-nav-arrow" aria-hidden="true"> ↓</span></a><a href="#approach">Approach</a></nav>
           <a className="contact-button" href={`mailto:${profile.email}`}>Email me <Icon name="arrow" /></a>
         </header>
       </div>

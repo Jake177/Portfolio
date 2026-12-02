@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react'
 import styles from '../app/home.module.css'
 
-const words = ['software', 'AI', 'automation', 'websites', 'cloud services', 'CI/CD', 'mobile apps']
+const words = ['software', 'AI', 'automation', 'websites', 'cloud services', 'integrations', 'mobile apps']
 const hold = 2000
 const launchMs = 150
 const driftMs = 520
